@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>庭院奇遇 · 司馬光｜一石破甕，一念救人 · 互動語文劇場</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;800&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pine-deep: #0E1A14;
+      --pine-panel: rgba(18, 33, 25, 0.86);
+      --pine-card: rgba(23, 42, 32, 0.92);
+      --gold: #E8C374;
+      --gold-bright: #F6DC9C;
+      --gold-dim: rgba(232, 195, 116, 0.32);
+      --ivory: #F5F0E4;
+      --muted: #B9C8BE;
+      --seal: #A83B2A;
+      --jade: #68B098;
+      --coral: #E26D5C;
+      --font-scale: 1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #08100C;
+      color: var(--ivory);
+      font-family: 'Noto Sans HK', 'Microsoft JhengHei', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .serif { font-family: 'Noto Serif TC', 'PMingLiU', serif; }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--pine-deep);
+    }
+    #bg-stage {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center center;
+      transition: background-image 0.65s ease, transform 8s ease-out, filter 0.5s ease;
+      transform: scale(1.02);
+    }
+    #bg-stage.zoom-active { transform: scale(1.065); }
+    #bg-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(10,20,15,0.82) 0%, rgba(10,20,15,0.46) 44%, rgba(10,20,15,0.16) 75%, rgba(10,20,15,0.42) 100%),
+        linear-gradient(180deg, rgba(8,16,12,0.72) 0%, rgba(8,16,12,0.06) 18%, rgba(8,16,12,0.12) 78%, rgba(8,16,12,0.85) 100%);
+      pointer-events: none;
+    }
+    #ginkgo-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .seal-box {
+      width: 44px; height: 44px;
+      border-radius: 9px;
+      background: var(--seal);
+      border: 1.5px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 25px; font-weight: 900;
+      color: var(--ivory);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+    .brand-txt h1 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 20px; font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--ivory);
+    }
+    .brand-txt p {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+    }
+
+    .nav-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .step-btn {
+      background: rgba(19, 35, 27, 0.82);
+      border: 1px solid rgba(232, 195, 116, 0.24);
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn:hover {
+      border-color: var(--gold);
+      color: var(--ivory);
+      transform: translateY(-1px);
+    }
+    .step-btn.active {
+      background: linear-gradient(135deg, #F3D58D 0%, #DCA954 100%);
+      color: #14231B;
+      border-color: var(--gold-bright);
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(232, 195, 116, 0.35);
+    }
+    .step-btn .num {
+      font-size: 11px;
+      opacity: 0.75;
+      font-weight: 700;
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      background: rgba(19, 35, 27, 0.84);
+      border: 1px solid rgba(232, 195, 116, 0.3);
+      color: var(--ivory);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+    .tool-btn:hover, .tool-btn.on {
+      border-color: var(--gold);
+      background: rgba(40, 68, 53, 0.92);
+      color: var(--gold-bright);
+    }
+    .tool-btn.vid-highlight {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: rgba(168, 59, 42, 0.72);
+    }
+    .tool-btn.vid-highlight:hover {
+      background: rgba(192, 68, 48, 0.92);
+    }
+
+    #main-view {
+      position: relative;
+      z-index: 20;
+      height: calc(100vh - 152px);
+      padding: 8px 48px 12px 48px;
+      display: flex;
+      align-items: center;
+      overflow-y: auto;
+    }
+
+    .hero-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .hero-panel {
+      max-width: 650px;
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-kicker {
+      color: var(--gold);
+      font-size: calc(18px * var(--font-scale));
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .hero-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: calc(92px * var(--font-scale));
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 6px;
+      color: var(--ivory);
+      text-shadow: 0 8px 28px rgba(0,0,0,0.65);
+      margin-bottom: 14px;
+    }
+    .hero-subtitle {
+      font-family: 'Noto Serif TC', serif;
+      font-size: calc(34px * var(--font-scale));
+      color: var(--gold-bright);
+      letter-spacing: 3px;
+      margin-bottom: 24px;
+      font-weight: 700;
+    }
+    .hero-desc {
+      font-size: calc(19px * var(--font-scale));
+      line-height: 1.75;
+      color: #E5E2D7;
+      margin-bottom: 30px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F6DC9C 0%, #E0B260 100%);
+      color: #15241C;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 10px;
+      font-size: calc(19px * var(--font-scale));
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(232, 195, 116, 0.34);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(232, 195, 116, 0.48);
+    }
+    .btn-ghost {
+      background: rgba(20, 38, 29, 0.84);
+      color: var(--ivory);
+      border: 1.5px solid rgba(232, 195, 116, 0.42);
+      padding: 15px 24px;
+      border-radius: 10px;
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold-bright);
+      background: rgba(34, 62, 47, 0.92);
+    }
+    .hero-footnote {
+      font-size: calc(14px * var(--font-scale));
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* 畫面中央致敬原圖的經典視頻播放圓章 */
+    .center-play-orb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      margin-right: 12vw;
+      transition: transform 0.25s ease;
+    }
+    .center-play-orb:hover { transform: scale(1.07); }
+    .orb-circle {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: rgba(18, 33, 25, 0.72);
+      border: 2.5px solid var(--gold-bright);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.65), 0 0 28px rgba(232,195,116,0.32);
+      backdrop-filter: blur(8px);
+    }
+    .orb-triangle {
+      width: 0; height: 0;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-left: 30px solid var(--ivory);
+      margin-left: 6px;
+    }
+    .orb-caption {
+      background: rgba(16, 29, 22, 0.86);
+      border: 1px solid rgba(232,195,116,0.45);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+
+    .act-layout {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(380px, 600px) 1fr;
+      gap: 28px;
+      align-items: end;
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card {
+      background: var(--pine-panel);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 20px;
+      padding: 24px 28px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 44px rgba(0,0,0,0.58);
+      max-height: calc(100vh - 178px);
+      overflow-y: auto;
+    }
+    .act-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--seal);
+      color: var(--ivory);
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .quote-box {
+      background: rgba(12, 23, 17, 0.72);
+      border-left: 4px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 16px;
+    }
+    .quote-classic {
+      font-family: 'Noto Serif TC', serif;
+      font-size: calc(28px * var(--font-scale));
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+    .quote-plain {
+      font-size: calc(16px * var(--font-scale));
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .word-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .word-chip {
+      background: rgba(36, 63, 49, 0.9);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .word-chip:hover, .word-chip.active {
+      background: var(--gold);
+      color: #13221A;
+    }
+    .word-detail {
+      background: rgba(14, 26, 20, 0.88);
+      border: 1px solid rgba(104, 176, 152, 0.5);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.65;
+    }
+    .word-detail strong { color: var(--gold-bright); }
+
+    .dialogue-sec {
+      margin-top: 14px;
+      border-top: 1px solid rgba(232, 195, 116, 0.2);
+      padding-top: 14px;
+    }
+    .dialogue-title {
+      font-size: 14px;
+      color: var(--jade);
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+    .qa-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(29, 52, 40, 0.82);
+      border: 1px solid rgba(232, 195, 116, 0.28);
+      color: var(--ivory);
+      padding: 11px 15px;
+      border-radius: 11px;
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .qa-btn:hover {
+      border-color: var(--gold);
+      background: rgba(42, 74, 57, 0.95);
+    }
+    .reply-bubble {
+      background: rgba(104, 176, 152, 0.16);
+      border: 1px solid var(--jade);
+      border-radius: 13px;
+      padding: 13px 16px;
+      margin-top: 8px;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.6;
+      color: var(--ivory);
+    }
+    .reply-speaker {
+      color: var(--gold-bright);
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .vat-sim-card {
+      justify-self: end;
+      background: rgba(16, 29, 22, 0.9);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px 24px;
+      width: min(440px, 100%);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+    }
+    .vat-svg-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 14px 0;
+    }
+    .sim-btns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .sim-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(232,195,116,0.38);
+      background: rgba(31, 56, 43, 0.9);
+      color: var(--ivory);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sim-btn:hover { border-color: var(--gold-bright); background: rgba(48, 84, 65, 0.95); }
+    .sim-btn.good { border-color: var(--jade); }
+
+    .chain-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .chain-item {
+      background: rgba(25, 45, 35, 0.9);
+      border: 1px solid rgba(232,195,116,0.32);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chain-item:hover, .chain-item.done {
+      border-color: var(--gold-bright);
+      background: rgba(38, 68, 52, 0.95);
+    }
+    .chain-item h4 { color: var(--gold-bright); font-size: 15px; margin-bottom: 4px; }
+    .chain-item p { font-size: 14px; color: var(--ivory); line-height: 1.45; }
+
+    .bottom-bar {
+      position: fixed;
+      left: 48px; right: 48px; bottom: 16px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(13, 24, 18, 0.92);
+      border: 1.5px solid rgba(232, 195, 116, 0.36);
+      border-radius: 16px;
+      padding: 12px 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .sub-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    .spk-pill {
+      background: var(--gold);
+      color: #14231B;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .sub-text {
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 600;
+      color: var(--ivory);
+      line-height: 1.4;
+    }
+    .next-act-btn {
+      background: var(--gold);
+      color: #14231B;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .next-act-btn:hover { background: var(--gold-bright); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 12, 9, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #13231B;
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      max-width: 900px;
+      width: 100%;
+      padding: 28px 34px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.85);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .video-modal-card {
+      max-width: 1120px;
+      padding: 20px 24px 24px 24px;
+    }
+    .video-player-el {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      border: 1px solid rgba(232,195,116,0.35);
+      display: block;
+    }
+    .classic-line-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: rgba(27, 48, 37, 0.85);
+      border: 1px solid rgba(232, 195, 116, 0.3);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      color: var(--ivory);
+      transition: all 0.2s;
+    }
+    .classic-line-btn:hover {
+      border-color: var(--gold-bright);
+      background: rgba(38, 67, 52, 0.95);
+    }
+    .classic-line-btn .c-big {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .classic-line-btn .c-trans {
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 980px) {
+      .act-layout { grid-template-columns: 1fr; }
+      .hero-wrap { flex-direction: column; align-items: flex-start; }
+      .center-play-orb { margin-right: 0; flex-direction: row; }
+      .hero-title { font-size: 60px; }
+      #main-view { padding: 8px 20px; }
+      .bottom-bar { left: 16px; right: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="bg-stage"></div>
+  <div id="bg-vignette"></div>
+  <canvas id="ginkgo-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand" onclick="goHome()" title="返回庭院首頁">
+      <div class="seal-box">光</div>
+      <div class="brand-txt">
+        <h1>庭院奇遇</h1>
+        <p>司馬光 · 互動語文</p>
+      </div>
+    </div>
+
+    <nav class="nav-steps">
+      <button class="step-btn" onclick="prevAct()">← 上一環節</button>
+      <button class="step-btn" id="tab-1" onclick="enterAct(1)"><span class="num">01</span> 初讀入境</button>
+      <button class="step-btn" id="tab-2" onclick="enterAct(2)"><span class="num">02</span> 庭院嬉戲</button>
+      <button class="step-btn" id="tab-3" onclick="enterAct(3)"><span class="num">03</span> 失足遇險</button>
+      <button class="step-btn" id="tab-4" onclick="enterAct(4)"><span class="num">04</span> 持石解困</button>
+      <button class="step-btn" id="tab-5" onclick="enterAct(5)"><span class="num">05</span> 講述思辨</button>
+    </nav>
+
+    <div class="top-tools">
+      <button class="tool-btn vid-highlight" onclick="openVideoModal()">▶ 經典導讀視頻</button>
+      <button class="tool-btn" id="btn-autoplay" onclick="toggleAutoCinema()">🎬 自動連播</button>
+      <button class="tool-btn on" id="btn-sound" onclick="toggleSound()">♪ 聲音：開</button>
+      <button class="tool-btn" id="btn-font" onclick="cycleFontSize()">字+</button>
+      <button class="tool-btn" onclick="openModal('modal-text')">原文</button>
+    </div>
+  </header>
+
+  <main id="main-view"></main>
+
+  <footer class="bottom-bar" id="bottom-bar" style="display:none;">
+    <div class="sub-left">
+      <span class="spk-pill" id="sub-speaker">說書先生</span>
+      <span class="sub-text" id="sub-content">歡迎走進北宋嘅陽光庭院！</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="tool-btn" onclick="enterAct(currentAct)">🔊 重聽本幕</button>
+      <button class="next-act-btn" id="btn-next-act" onclick="nextAct()">下一環節 →</button>
+    </div>
+  </footer>
+
+  <!-- 3分鐘完整高清導讀動畫 MP4 劇院彈窗 -->
+  <div class="modal-backdrop" id="modal-video" onclick="if(event.target===this)closeVideoModal()">
+    <div class="modal-card video-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <span class="act-badge" style="margin-bottom:2px;">1080p 粵語多角色經典導讀片</span>
+          <h2 class="serif" style="font-size:24px; color:var(--gold-bright);">《司馬光：一石破甕，一念救人》（片長 03:00）</h2>
+        </div>
+        <button class="tool-btn" onclick="closeVideoModal()">✕ 關閉視頻</button>
+      </div>
+      <video id="story-video-el" class="video-player-el" controls preload="metadata" playsinline src="assets/video/sima_guang_story.mp4"></video>
+    </div>
+  </div>
+
+  <!-- 原文點讀抽屜彈窗 -->
+  <div class="modal-backdrop" id="modal-text" onclick="if(event.target===this)closeModal('modal-text')">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <div>
+          <span class="act-badge" style="margin-bottom:4px;">《宋史 · 司馬光傳》</span>
+          <h2 class="serif" style="font-size:30px; color:var(--gold-bright);">三十字經典古文 · 粵語點讀與字義</h2>
+        </div>
+        <button class="tool-btn" onclick="closeModal('modal-text')">✕ 關閉</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:16px; font-size:15px;">點擊任一句即可聆聽廣東話古文朗讀，課堂齊讀更輕鬆：</p>
+
+      <button class="classic-line-btn" onclick="playClip('read_s1', '古文範讀', '「群兒戲於庭，一兒登甕。」')">
+        <span class="c-big">🔊 群兒戲於庭，一兒登甕，</span>
+        <span class="c-trans">白話：一班小朋友喺庭院入面玩耍，其中一個小童爬上咗巨型大水甕。｜重點字：【戲】玩耍 · 【庭】庭院 · 【登】爬上 · 【甕】口小腹大嘅儲水大陶缸</span>
+      </button>
+
+      <button class="classic-line-btn" onclick="playClip('read_s2', '古文範讀', '「足跌沒水中。眾皆棄去。」')">
+        <span class="c-big">🔊 足跌沒水中。眾皆棄去，</span>
+        <span class="c-trans">白話：佢雙腳一滑跌落水甕，成個人被深水淹沒。其他小朋友都驚慌跑開晒。｜重點字：【沒(mut6)】沉沒、淹沒 · 【眾皆】全部人 · 【棄去】慌忙離開現場</span>
+      </button>
+
+      <button class="classic-line-btn" onclick="playClip('read_s3', '古文範讀', '「光持石擊甕破之，水迸，兒得活。」')">
+        <span class="c-big">🔊 光持石擊甕破之，水迸，兒得活。</span>
+        <span class="c-trans">白話：司馬光抱起石頭猛力砸破陶甕，積水猛烈噴湧流出，落水小童終於得救！｜重點字：【持】雙手抱起 · 【擊】猛砸 · 【之】代指陶甕 · 【迸(bang3)】猛烈噴湧而出</span>
+      </button>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+        <button class="btn-gold" style="padding:11px 22px; font-size:16px;" onclick="playClip('v02_recite', '全文吟誦', '「群兒戲於庭，一兒登甕，足跌沒水中。眾皆棄去，光持石擊甕破之，水迸，兒得活。」')">▶ 聆聽全文連讀</button>
+        <span style="color:var(--muted); font-size:14px;">全文共 30 字 · 北宋史學經典</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const IMAGES = {"scene_01": "assets/images/scene_01.webp", "scene_02": "assets/images/scene_02.webp", "scene_03": "assets/images/scene_03.webp", "scene_04": "assets/images/scene_04.webp", "scene_05": "assets/images/scene_05.webp", "scene_06": "assets/images/scene_06.webp"};
+const AUDIOS = {"v01_intro": "assets/audio/v01_intro.mp3", "v02_recite": "assets/audio/v02_recite.mp3", "v03_play": "assets/audio/v03_play.mp3", "v04_ahhu_climb": "assets/audio/v04_ahhu_climb.mp3", "v05_word_weng": "assets/audio/v05_word_weng.mp3", "v06_ahhu_fall": "assets/audio/v06_ahhu_fall.mp3", "v07_word_mo": "assets/audio/v07_word_mo.mp3", "v08_flee_kid": "assets/audio/v08_flee_kid.mp3", "v09_word_qiqu": "assets/audio/v09_word_qiqu.mp3", "v10_think_pause": "assets/audio/v10_think_pause.mp3", "v11_reverse_idea": "assets/audio/v11_reverse_idea.mp3", "v12_smash_vat": "assets/audio/v12_smash_vat.mp3", "v13_word_beng": "assets/audio/v13_word_beng.mp3", "v14_ahhu_saved": "assets/audio/v14_ahhu_saved.mp3", "v15_guang_wisdom": "assets/audio/v15_guang_wisdom.mp3", "v16_outro": "assets/audio/v16_outro.mp3", "qa_01_fear": "assets/audio/qa_01_fear.mp3", "qa_02_stone": "assets/audio/qa_02_stone.mp3", "qa_03_lesson": "assets/audio/qa_03_lesson.mp3", "qa_04_flee": "assets/audio/qa_04_flee.mp3", "read_s1": "assets/audio/read_s1.mp3", "read_s2": "assets/audio/read_s2.mp3", "read_s3": "assets/audio/read_s3.mp3", "sfx_chime": "assets/audio/sfx_chime.mp3", "sfx_splash": "assets/audio/sfx_splash.mp3", "sfx_smash": "assets/audio/sfx_smash.mp3", "sfx_gush": "assets/audio/sfx_gush.mp3", "courtyard_bgm": "assets/audio/courtyard_bgm.mp3"};
+
+let currentAct = 0;
+let soundOn = true;
+let fontStep = 0;
+let autoCinemaTimer = null;
+let autoCinemaRunning = false;
+const activeAudio = new Audio();
+const sfxAudio = new Audio();
+const bgmAudio = new Audio();
+bgmAudio.src = AUDIOS.courtyard_bgm;
+bgmAudio.loop = true;
+bgmAudio.volume = 0.22;
+
+function setBackground(sceneKey) {
+  const el = document.getElementById('bg-stage');
+  el.style.backgroundImage = `url('${IMAGES[sceneKey]}')`;
+  el.classList.remove('zoom-active');
+  void el.offsetWidth;
+  el.classList.add('zoom-active');
+}
+
+function playSfx(key) {
+  if (!soundOn || !AUDIOS[key]) return;
+  sfxAudio.pause();
+  sfxAudio.src = AUDIOS[key];
+  sfxAudio.volume = 0.72;
+  sfxAudio.play().catch(() => {});
+}
+
+function playClip(key, speaker, subtitle, onEndedCb) {
+  document.getElementById('sub-speaker').textContent = speaker || '說書先生';
+  document.getElementById('sub-content').textContent = subtitle || '';
+  activeAudio.pause();
+  activeAudio.onended = null;
+  if (!soundOn || !AUDIOS[key]) {
+    if (onEndedCb) setTimeout(onEndedCb, 1800);
+    return;
+  }
+  activeAudio.src = AUDIOS[key];
+  activeAudio.currentTime = 0;
+  if (onEndedCb) activeAudio.onended = onEndedCb;
+  activeAudio.play().catch(() => {});
+}
+
+function playSequence(seq, onDone) {
+  let idx = 0;
+  function next() {
+    if (idx >= seq.length) {
+      if (onDone) onDone();
+      return;
+    }
+    const item = seq[idx++];
+    if (item.bg) setBackground(item.bg);
+    if (item.sfx) playSfx(item.sfx);
+    playClip(item.clip, item.speaker, item.sub, () => {
+      setTimeout(next, item.pause || 320);
+    });
+  }
+  next();
+}
+
+function ensureBgm() {
+  if (soundOn && bgmAudio.paused) {
+    bgmAudio.play().catch(() => {});
+  }
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  const btn = document.getElementById('btn-sound');
+  btn.textContent = soundOn ? '♪ 聲音：開' : '♪ 聲音：關';
+  btn.classList.toggle('on', soundOn);
+  if (!soundOn) {
+    activeAudio.pause();
+    sfxAudio.pause();
+    bgmAudio.pause();
+  } else {
+    ensureBgm();
+  }
+}
+
+function cycleFontSize() {
+  const scales = [1, 1.12, 1.24];
+  fontStep = (fontStep + 1) % scales.length;
+  document.documentElement.style.setProperty('--font-scale', scales[fontStep]);
+  document.getElementById('btn-font').textContent = fontStep === 0 ? '字+' : (fontStep === 1 ? '字++' : '字標準');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openVideoModal() {
+  stopAutoCinema();
+  activeAudio.pause();
+  sfxAudio.pause();
+  bgmAudio.pause();
+  const modal = document.getElementById('modal-video');
+  const vid = document.getElementById('story-video-el');
+  modal.classList.add('open');
+  vid.play().catch(() => {});
+}
+
+function closeVideoModal() {
+  const modal = document.getElementById('modal-video');
+  const vid = document.getElementById('story-video-el');
+  vid.pause();
+  modal.classList.remove('open');
+  if (currentAct > 0) ensureBgm();
+}
+
+function updateTabs() {
+  for (let i = 1; i <= 5; i++) {
+    const t = document.getElementById(`tab-${i}`);
+    if (t) t.classList.toggle('active', currentAct === i);
+  }
+  document.getElementById('bottom-bar').style.display = currentAct === 0 ? 'none' : 'flex';
+  const nextBtn = document.getElementById('btn-next-act');
+  if (nextBtn) {
+    nextBtn.textContent = currentAct < 5 ? '下一環節 →' : '↺ 返回首頁';
+  }
+}
+
+function goHome() {
+  stopAutoCinema();
+  currentAct = 0;
+  activeAudio.pause();
+  setBackground('scene_01');
+  updateTabs();
+  const saved = parseInt(localStorage.getItem('sima_guang_last_act') || '0', 10);
+  const actNames = ['', '01 初讀入境', '02 庭院嬉戲', '03 失足遇險', '04 持石解困', '05 講述思辨'];
+  const resumeLabel = (saved >= 1 && saved <= 5) ? `接着上次講（${actNames[saved]}）` : '接着上次講';
+
+  document.getElementById('main-view').innerHTML = `
+    <div class="hero-wrap">
+      <section class="hero-panel">
+        <div class="hero-kicker">一卷古文 · 一場庭院奇遇</div>
+        <h2 class="hero-title">司馬光</h2>
+        <div class="hero-subtitle">一石破甕，一念救人</div>
+        <div class="hero-desc">
+          讀原文，走進每一幕。<br/>
+          與人物對話，把整個故事講清楚。
+        </div>
+        <div class="hero-actions">
+          <button class="btn-gold" onclick="enterAct(1)">進入故事 <span>→</span></button>
+          <button class="btn-ghost" onclick="resumeStory()">${resumeLabel}</button>
+        </div>
+        <div class="hero-footnote">
+          教師投屏 · 全班討論後點擊 · 無倒計時<br/>
+          點擊進入後開啟古琴配樂與粵語人物配音，可在右上角隨時調整。
+        </div>
+      </section>
+
+      <div class="center-play-orb" onclick="openVideoModal()" title="播放 3 分鐘完整粵語導讀動畫片">
+        <div class="orb-circle"><div class="orb-triangle"></div></div>
+        <div class="orb-caption">▶ 播放完整導讀視頻（03:00）</div>
+      </div>
+    </div>
+  `;
+}
+
+function resumeStory() {
+  const saved = parseInt(localStorage.getItem('sima_guang_last_act') || '1', 10);
+  enterAct((saved >= 1 && saved <= 5) ? saved : 1);
+}
+
+function prevAct() {
+  stopAutoCinema();
+  if (currentAct <= 1) goHome();
+  else enterAct(currentAct - 1);
+}
+
+function nextAct() {
+  stopAutoCinema();
+  if (currentAct < 5) enterAct(currentAct + 1);
+  else goHome();
+}
+
+function showWord(boxId, html, clipKey, spk, sub) {
+  const el = document.getElementById(boxId);
+  if (el) el.innerHTML = html;
+  if (clipKey) playClip(clipKey, spk, sub);
+}
+
+function showReply(boxId, speaker, text, clipKey) {
+  const el = document.getElementById(boxId);
+  if (el) {
+    el.style.display = 'block';
+    el.innerHTML = `<span class="reply-speaker">💬 ${speaker}回答：</span>${text}`;
+  }
+  if (clipKey) playClip(clipKey, speaker, text);
+}
+
+function enterAct(actNum, isAuto = false) {
+  if (!isAuto) stopAutoCinema();
+  currentAct = actNum;
+  localStorage.setItem('sima_guang_last_act', String(actNum));
+  ensureBgm();
+  updateTabs();
+  const view = document.getElementById('main-view');
+
+  if (actNum === 1) {
+    setBackground('scene_01');
+    playSfx('sfx_chime');
+    view.innerHTML = `
+      <div class="act-layout">
+        <div class="glass-card">
+          <span class="act-badge">01 初讀入境 · 《宋史·司馬光傳》</span>
+          <div class="quote-box">
+            <div class="quote-classic">群兒戲於庭，一兒登甕，足跌沒水中。<br/>眾皆棄去，光持石擊甕破之，水迸，兒得活。</div>
+            <div class="quote-plain">短短 30 個古文字，濃縮咗「嬉戲 → 遇險 → 破甕 → 得救」四個驚險瞬間！</div>
+          </div>
+          <div class="word-chips">
+            <button class="word-chip" onclick="playClip('read_s1','古文分句','「群兒戲於庭，一兒登甕。」')">🔊 第一句：庭院嬉戲</button>
+            <button class="word-chip" onclick="playClip('read_s2','古文分句','「足跌沒水中。眾皆棄去。」')">🔊 第二句：失足遇險</button>
+            <button class="word-chip" onclick="playClip('read_s3','古文分句','「光持石擊甕破之，水迸，兒得活。」')">🔊 第三句：破甕得救</button>
+          </div>
+          <div class="word-detail">
+            <strong>📖 入境導讀任務：</strong><br/>
+            請全班跟住粵語範讀朗讀一次，留意四個關鍵古文字眼：<strong>【甕】、【沒】、【棄去】、【迸】</strong>，接下來我哋走進庭院逐幕親眼見證！
+          </div>
+        </div>
+        <div></div>
+      </div>
+    `;
+    if (!isAuto) {
+      playSequence([
+        { clip: 'v01_intro', speaker: '說書先生', sub: '歡迎走進北宋陽光庭院！打開《宋史・司馬光傳》，用三十個古文字經歷一場庭院奇遇。' },
+        { clip: 'v02_recite', speaker: '古文初讀', sub: '「群兒戲於庭，一兒登甕，足跌沒水中。眾皆棄去，光持石擊甕破之，水迸，兒得活。」' }
+      ]);
+    }
+  }
+
+  else if (actNum === 2) {
+    setBackground('scene_02');
+    view.innerHTML = `
+      <div class="act-layout">
+        <div class="glass-card">
+          <span class="act-badge">02 庭院嬉戲 · 情境與字義具象</span>
+          <div class="quote-box">
+            <div class="quote-classic">「群兒戲於庭，一兒登甕。」</div>
+            <div class="quote-plain">午後陽光下，一班小朋友喺庭院捉迷藏，調皮嘅阿虎踩住石頭爬上大水甕！</div>
+          </div>
+          <div class="word-chips">
+            <button class="word-chip active" onclick="showWord('w-act2','<strong>【甕】（粵音：ung3）</strong>：口細肚大嘅巨型儲水陶缸！宋代大院常備大甕儲水防火（俗稱火缸），高度約 <strong>110～130 cm</strong>，幾乎同七歲孩童一樣高，甕壁圓滑極難攀爬！','v05_word_weng','少年司馬光','「阿虎快落嚟！『甕』係口細肚大嘅巨型陶缸，同我哋差唔多高，裝滿深水好危險㗎！」')">🔍 拆字：【甕】係咩樣？</button>
+            <button class="word-chip" onclick="showWord('w-act2','<strong>【戲於庭】</strong>：「戲」即係玩耍、嬉戲；「於」即係喺；「庭」即係庭院。整句意思係「一班小朋友喺庭院入面開心玩耍」。',null)">🔍 拆字：【戲於庭】</button>
+            <button class="word-chip" onclick="showWord('w-act2','<strong>【登】</strong>：由低處攀爬上去。阿虎為咗喺捉迷藏贏大家，踩住踏腳石爬上高高嘅甕口！','v04_ahhu_climb','玩伴阿虎','「嘿嘿！我企喺大水甕頂度咁高，睇晒成個庭院，你哋實捉唔到我啦！」')">🔍 拆字：【登】</button>
+          </div>
+          <div class="word-detail" id="w-act2">
+            <strong>【甕】（粵音：ung3）</strong>：口細肚大嘅巨型儲水陶缸！高度約 <strong>110～130 cm</strong>，幾乎同七歲孩童一樣高，裝滿深水又圓又滑！
+          </div>
+          <div class="dialogue-sec">
+            <div class="dialogue-title">🗣️ 與人物對話（點擊提問）：</div>
+            <button class="qa-btn" onclick="showReply('rep-act2','玩伴阿虎','嘿嘿！我企喺呢個大水甕頂度咁高，睇晒成個庭院，你哋實捉唔到我啦！','v04_ahhu_climb')">
+              <span>問阿虎：「阿虎，你點解要爬上咁高嘅水甕呀？」</span><span>🔊</span>
+            </button>
+            <button class="qa-btn" onclick="showReply('rep-act2','少年司馬光','阿虎快啲落嚟呀！水甕口細肚大又裝滿深水，甕邊滑溜溜，企上去隨時會跌落去㗎！','v05_word_weng')">
+              <span>問司馬光：「阿光，你喺廊下見到阿虎爬甕有咩擔心？」</span><span>🔊</span>
+            </button>
+            <div class="reply-bubble" id="rep-act2" style="display:none;"></div>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    `;
+    if (!isAuto) {
+      playSequence([
+        { clip: 'v03_play', speaker: '說書先生', sub: '「群兒戲於庭，一兒登甕」——小朋友喺庭院捉迷藏，調皮嘅阿虎突然爬上巨型水甕！' },
+        { clip: 'v04_ahhu_climb', speaker: '玩伴阿虎', sub: '阿虎：「嘿嘿！我企喺大水甕頂度咁高，睇晒成個庭院，你哋實捉唔到我啦！」' },
+        { clip: 'v05_word_weng', speaker: '少年司馬光', sub: '司馬光：「阿虎快落嚟！『甕』係口細肚大嘅巨型陶缸，同我哋差唔多高，裝滿深水好危險㗎！」' }
+      ]);
+    }
+  }
+
+  else if (actNum === 3) {
+    setBackground('scene_03');
+    view.innerHTML = `
+      <div class="act-layout">
+        <div class="glass-card">
+          <span class="act-badge">03 失足遇險 · 驚險兩幕與課堂思辨</span>
+          <div class="quote-box">
+            <div class="quote-classic">「足跌沒水中。眾皆棄去，」</div>
+            <div class="quote-plain">阿虎腳滑跌落深水被淹沒！其他同伴嚇到跑走搵大人，唯獨司馬光冷靜留守！</div>
+          </div>
+          <div class="word-chips">
+            <button class="word-chip active" onclick="setBackground('scene_03');playSfx('sfx_splash');showWord('w-act3','<strong>⚠️ 必考字義【沒】（粵音：mut6）</strong>：呢度指<strong>「沉沒、淹沒」</strong>，千祈唔好解作「冇」！水深過頭頂，阿虎成個人沉入水中爬唔出嚟！','v07_word_mo','說書先生','字義拆解【沒】：沉沒、淹沒！阿虎雙腳一滑，成個人沉落深水入面！')">💦 畫面一：【沒】沉沒水中</button>
+            <button class="word-chip" onclick="setBackground('scene_04');showWord('w-act3','<strong>【眾皆棄去】</strong>：「皆」＝全部；「棄去」＝慌忙離開現場。同伴唔係唔想救佢，而係嚇壞咗跑去後院叫大人，但來回時間根本趕唔切！','v09_word_qiqu','說書先生','字義拆解【眾皆棄去】：所有同伴都慌忙離開現場，跑去搵大人恐怕太遲啦！')">🏃 畫面二：【眾皆棄去】</button>
+          </div>
+          <div class="word-detail" id="w-act3">
+            <strong>⚠️ 必考字義【沒】（粵音：mut6）</strong>：此處指<strong>「沉沒、淹沒」</strong>（並非「沒有」）！水深甕滑，阿虎雙手掙扎無法自救！
+          </div>
+
+          <div class="dialogue-sec">
+            <div class="dialogue-title">💡 全班討論（無倒計時，討論完點擊）：</div>
+            <button class="qa-btn" onclick="playSfx('sfx_chime');showReply('rep-act3','課堂思辨提問','水甕太高拉唔到人，走去後院叫大人又趕唔切！如果你係現場七歲嘅司馬光，呢幾秒鐘你會點救人？請全班自由發表後進入下一環節！','v10_think_pause')">
+              <span>🛑 投屏提問：「如果你係現場七歲嘅司馬光，呢幾秒點救人？」</span><span>🔊</span>
+            </button>
+            <button class="qa-btn" onclick="setBackground('scene_04');showReply('rep-act3','慌張同伴小寶','嗰陣時我真係嚇到手腳都震晒，腦入面淨係諗住搵大人幫手，完全冇諗過可以用石頭打破個水甕！','qa_04_flee')">
+              <span>問跑走嘅同伴：「你嗰陣時點解要跑開呀？」</span><span>🔊</span>
+            </button>
+            <div class="reply-bubble" id="rep-act3" style="display:none;"></div>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    `;
+    if (!isAuto) {
+      playSequence([
+        { bg: 'scene_03', sfx: 'sfx_splash', clip: 'v06_ahhu_fall', speaker: '玩伴阿虎', sub: '（噗通！）阿虎：「哎呀！隻腳滑一滑添——救命呀！好深水呀！」' },
+        { clip: 'v07_word_mo', speaker: '說書先生', sub: '字義拆解【沒】：沉沒、淹沒！「足跌沒水中」——失足跌入甕內，成個人被深水淹沒！' },
+        { bg: 'scene_04', clip: 'v08_flee_kid', speaker: '慌張同伴', sub: '慌張同伴：「慘啦！阿虎跌咗落大水甕呀！快啲跑去後院叫大人救命呀！」' },
+        { clip: 'v09_word_qiqu', speaker: '說書先生', sub: '字義拆解【眾皆棄去】：所有同伴都慌忙離開現場，但跑去搵大人恐怕已經太遲！' },
+        { sfx: 'sfx_chime', clip: 'v10_think_pause', speaker: '課堂思辨提問', sub: '【課堂思辨留白】甕高拉唔到人、叫大人又趕唔切——如果你係司馬光，你會點救人？' }
+      ]);
+    }
+  }
+
+  else if (actNum === 4) {
+    setBackground('scene_05');
+    view.innerHTML = `
+      <div class="act-layout">
+        <div class="glass-card">
+          <span class="act-badge">04 持石解困 · 逆向思維與「水迸」奇觀</span>
+          <div class="quote-box">
+            <div class="quote-classic">「光持石擊甕破之，水迸，兒得活。」</div>
+            <div class="quote-plain">司馬光雙手抱石猛砸甕肚，積水猛烈噴湧而出，阿虎瞬間脫險獲救！</div>
+          </div>
+          <div class="word-chips">
+            <button class="word-chip active" onclick="showWord('w-act4','<strong>🔄 逆向思維破局</strong>：常人諗點樣令<strong>「人離開水」</strong>（受限於高度與力氣）；司馬光反轉諗點樣令<strong>「水離開人」</strong>（打破水甕讓水自動流走）！','v11_reverse_idea','少年司馬光','「既然冇辦法令『人離開水』，不如打破水甕，直接令『水離開人』！」')">🔄 逆向思維</button>
+            <button class="word-chip" onclick="setBackground('scene_06');playSfx('sfx_gush');showWord('w-act4','<strong>💦 字眼神韻【迸】（粵音：bang3）</strong>：水由裂口<strong>猛烈噴湧而出</strong>！底部水壓大，所以水唔係慢慢「流」，而係好似噴泉咁「迸」出嚟，幾秒排空救命！','v13_word_beng','說書先生','字義拆解【迸】：水流由破口猛烈噴湧而出，比普通流字快十倍！')">💦 拆字：【迸】vs【流】</button>
+          </div>
+          <div class="word-detail" id="w-act4">
+            <strong>🔄 逆向思維破局</strong>：拉唔到<strong>「人離開水」</strong>，就打破陶甕令<strong>「水離開人」</strong>！【持】雙手抱石 · 【擊】用力猛砸 · 【迸】猛烈噴湧！
+          </div>
+          <div class="dialogue-sec">
+            <div class="dialogue-title">🗣️ 與少年司馬光深度對話：</div>
+            <button class="qa-btn" onclick="showReply('rep-act4','少年司馬光','你問我驚唔驚打爛水甕俾大人責罰？梗係唔驚啦！水甕只係死物，救返阿虎條命先係最緊要，爹哋知道咗一定會支持我！','qa_01_fear')">
+              <span>問司馬光：「咁貴重嘅大水甕，你唔驚打爛咗俾大人鬧咩？」</span><span>🔊</span>
+            </button>
+            <button class="qa-btn" onclick="showReply('rep-act4','少年司馬光','點解我唔砸甕口，而係用力砸甕肚下半部？因為下面水壓大，砸穿下半部，入面嘅水先會『迸』一聲最快湧晒出嚟呀！','qa_02_stone')">
+              <span>問司馬光：「點解你揀砸甕肚下面，而唔係砸甕口上面？」</span><span>🔊</span>
+            </button>
+            <div class="reply-bubble" id="rep-act4" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="vat-sim-card">
+          <div style="font-size:15px; font-weight:800; color:var(--gold-bright); margin-bottom:4px;">🧪 課堂互動實驗：揀邊個方法救阿虎？</div>
+          <div style="font-size:13px; color:var(--muted);">點擊下方三種救援動作，觀察甕內水位變化：</div>
+          <div class="vat-svg-wrap">
+            <svg width="240" height="195" viewBox="0 0 240 195">
+              <circle cx="120" cy="108" r="16" fill="#F2C18D"/>
+              <rect x="105" y="124" width="30" height="44" rx="8" fill="#E39B4B"/>
+              <clipPath id="vatClip">
+                <path d="M78,34 Q52,95 72,168 L168,168 Q188,95 162,34 Z"/>
+              </clipPath>
+              <g clip-path="url(#vatClip)">
+                <rect id="sim-water" x="48" y="44" width="144" height="130" fill="rgba(56,178,206,0.78)" style="transition: y 0.9s ease, height 0.9s ease;"/>
+              </g>
+              <path d="M78,34 Q52,95 72,168 L168,168 Q188,95 162,34" fill="none" stroke="#B55435" stroke-width="9" stroke-linecap="round"/>
+              <rect x="70" y="24" width="100" height="14" rx="7" fill="#C96442"/>
+              <path id="sim-crack-top" d="M162,52 L148,62 L160,70" fill="none" stroke="#FFE08A" stroke-width="3" opacity="0"/>
+              <path id="sim-crack-low" d="M172,132 L152,142 L170,154" fill="none" stroke="#FFE08A" stroke-width="4" opacity="0"/>
+              <path id="sim-jet" d="M172,142 Q208,146 232,182" fill="none" stroke="#63D8F2" stroke-width="8" stroke-linecap="round" opacity="0"/>
+            </svg>
+          </div>
+          <div id="sim-status" style="font-size:14px; color:var(--gold-bright); margin-bottom:10px; min-height:40px; line-height:1.45;">
+            目前狀態：水位淹過頭頂（足跌沒水中），急需救援！
+          </div>
+          <div class="sim-btns">
+            <button class="sim-btn" onclick="runVatSim('pull')">① 伸手從甕口往上拉人</button>
+            <button class="sim-btn" onclick="runVatSim('top')">② 拿石頭砸「甕口頂部」</button>
+            <button class="sim-btn good" onclick="runVatSim('low')">③ 持石猛擊「甕肚下半部」！（司馬光做法）</button>
+          </div>
+        </div>
+      </div>
+    `;
+    if (!isAuto) {
+      playSequence([
+        { bg: 'scene_05', clip: 'v11_reverse_idea', speaker: '少年司馬光', sub: '司馬光逆向破局：「既然冇辦法令『人離開水』，不如打破水甕，直接令『水離開人』！」' },
+        { sfx: 'sfx_smash', clip: 'v12_smash_vat', speaker: '說書先生', sub: '「光持石擊甕破之」——【持】雙手抱石、【擊】猛力砸向甕肚，厚實陶甕應聲破裂！' },
+        { bg: 'scene_06', sfx: 'sfx_gush', clip: 'v13_word_beng', speaker: '說書先生', sub: '字義拆解【迸】：水流猛烈噴湧而出！「水迸，兒得活」——水位瞬間退晒，阿虎平安得救！' },
+        { clip: 'v14_ahhu_saved', speaker: '玩伴阿虎', sub: '阿虎：「呼，終於呼吸到新鮮空氣啦！阿光，好彩你夠冷靜咋，多謝你救返我一命呀！」' }
+      ]);
+    }
+  }
+
+  else if (actNum === 5) {
+    setBackground('scene_06');
+    view.innerHTML = `
+      <div class="act-layout">
+        <div class="glass-card" style="max-width:700px;">
+          <span class="act-badge">05 講述思辨 · 把整個故事講清楚</span>
+          <div class="quote-box">
+            <div class="quote-classic">「陶甕有價，生命無價；沉著冷靜，逆向破局。」</div>
+            <div class="quote-plain">點擊下方四步故事卡練習口頭複述，並展開全班思辨討論：</div>
+          </div>
+
+          <div class="chain-grid">
+            <div class="chain-item" onclick="this.classList.add('done');playClip('read_s1','第一步：起因','「群兒戲於庭，一兒登甕。」——庭院捉迷藏，阿虎爬上大水甕。')">
+              <h4>① 起因 · 庭院嬉戲 🔊</h4>
+              <p>「群兒戲於庭，一兒登甕」<br/>講清楚：邊度玩？爬上咩嘢？</p>
+            </div>
+            <div class="chain-item" onclick="this.classList.add('done');playClip('read_s2','第二步：遇險','「足跌沒水中。眾皆棄去。」——失足淹沒深水，同伴驚慌跑走。')">
+              <h4>② 經過 · 失足遇險 🔊</h4>
+              <p>「足跌沒水中，眾皆棄去」<br/>講清楚：點樣遇險？同伴點反應？</p>
+            </div>
+            <div class="chain-item" onclick="this.classList.add('done');playClip('v12_smash_vat','第三步：高潮','「光持石擊甕破之！」——司馬光逆向思維，抱石猛擊甕肚！')">
+              <h4>③ 高潮 · 持石破甕 🔊</h4>
+              <p>「光持石擊甕破之」<br/>講清楚：司馬光點樣諗、點樣做？</p>
+            </div>
+            <div class="chain-item" onclick="this.classList.add('done');playClip('v13_word_beng','第四步：結果','「水迸，兒得活。」——積水猛湧排空，阿虎平安得救！')">
+              <h4>④ 結果 · 水迸得救 🔊</h4>
+              <p>「水迸，兒得活」<br/>講清楚：水點樣流？結果點樣？</p>
+            </div>
+          </div>
+
+          <div class="dialogue-sec">
+            <div class="dialogue-title">💬 課堂開放思辨與人物心聲：</div>
+            <button class="qa-btn" onclick="showReply('rep-act5','玩伴阿虎','唉，我以後都唔敢貪玩爬上水缸同埋高處啦！今日如果唔係阿光沉著冷靜救我，後果真係唔敢想像呀！','qa_03_lesson')">
+              <span>聽阿虎嘅事後反省：「阿虎，經過今次教訓你學識咗咩？」</span><span>🔊</span>
+            </button>
+            <button class="qa-btn" onclick="setBackground('scene_01');playSfx('sfx_chime');showReply('rep-act5','全文齊讀與思辨','思辨討論：①「眾皆棄去」跑去叫大人嘅同伴係咪做錯？ ② 生活入面你有冇試過「換個角度」解決難題？','v16_outro')">
+              <span>📜 全班齊讀三十字原文 ＆ 開啟兩大思辨討論題</span><span>🔊</span>
+            </button>
+            <div class="reply-bubble" id="rep-act5" style="display:none;"></div>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    `;
+    if (!isAuto) {
+      playSequence([
+        { bg: 'scene_06', clip: 'v15_guang_wisdom', speaker: '少年司馬光', sub: '司馬光：「水甕有價，生命無價！記住嬉戲、遇險、破甕、得救四步，就能講清成個故事！」' },
+        { bg: 'scene_01', sfx: 'sfx_chime', clip: 'v16_outro', speaker: '全文齊讀與思辨', sub: '全文齊讀：「群兒戲於庭，一兒登甕，足跌沒水中。眾皆棄去，光持石擊甕破之，水迸，兒得活。」' }
+      ]);
+    }
+  }
+}
+
+function runVatSim(mode) {
+  const water = document.getElementById('sim-water');
+  const cTop = document.getElementById('sim-crack-top');
+  const cLow = document.getElementById('sim-crack-low');
+  const jet = document.getElementById('sim-jet');
+  const st = document.getElementById('sim-status');
+  if (!water) return;
+
+  cTop.setAttribute('opacity', '0');
+  cLow.setAttribute('opacity', '0');
+  jet.setAttribute('opacity', '0');
+
+  if (mode === 'pull') {
+    water.setAttribute('y', '44');
+    water.setAttribute('height', '130');
+    st.style.color = '#E26D5C';
+    st.textContent = '❌ 失敗：水甕高達 120cm 又圓又滑，七歲小朋友唔夠高拉人，仲好易一齊跌落水！';
+  } else if (mode === 'top') {
+    playSfx('sfx_smash');
+    cTop.setAttribute('opacity', '1');
+    water.setAttribute('y', '66');
+    water.setAttribute('height', '108');
+    st.style.color = '#E8C374';
+    st.textContent = '⚠️ 危險：只砸破甕口上緣，積水只流走少少，水位仍然淹住阿虎個頭呀！';
+  } else if (mode === 'low') {
+    setBackground('scene_06');
+    playSfx('sfx_smash');
+    setTimeout(() => playSfx('sfx_gush'), 260);
+    cLow.setAttribute('opacity', '1');
+    jet.setAttribute('opacity', '1');
+    water.setAttribute('y', '152');
+    water.setAttribute('height', '22');
+    st.style.color = '#68B098';
+    st.textContent = '✅ 成功破局！下半部水壓最大，「水迸」猛湧而出，水位瞬間退到底，阿虎得救啦！';
+    playClip('qa_02_stone', '少年司馬光', '「下面水壓大，砸穿下半部，入面嘅水先會『迸』一聲最快湧晒出嚟呀！」');
+  }
+}
+
+function stopAutoCinema() {
+  autoCinemaRunning = false;
+  if (autoCinemaTimer) clearTimeout(autoCinemaTimer);
+  const btn = document.getElementById('btn-autoplay');
+  if (btn) {
+    btn.textContent = '🎬 自動連播';
+    btn.classList.remove('on');
+  }
+}
+
+function toggleAutoCinema() {
+  if (autoCinemaRunning) {
+    stopAutoCinema();
+    activeAudio.pause();
+    return;
+  }
+  if (!soundOn) toggleSound();
+  autoCinemaRunning = true;
+  const btn = document.getElementById('btn-autoplay');
+  btn.textContent = '⏹ 停止連播';
+  btn.classList.add('on');
+
+  const actsPlan = [
+    {
+      act: 1,
+      seq: [
+        { bg: 'scene_01', sfx: 'sfx_chime', clip: 'v01_intro', speaker: '說書先生', sub: '歡迎走進北宋陽光庭院！打開《宋史・司馬光傳》，用三十個古文字經歷一場庭院奇遇。' },
+        { clip: 'v02_recite', speaker: '古文初讀', sub: '「群兒戲於庭，一兒登甕，足跌沒水中。眾皆棄去，光持石擊甕破之，水迸，兒得活。」' }
+      ]
+    },
+    {
+      act: 2,
+      seq: [
+        { bg: 'scene_02', clip: 'v03_play', speaker: '說書先生', sub: '「群兒戲於庭，一兒登甕」——小朋友喺庭院捉迷藏，調皮嘅阿虎突然爬上巨型水甕！' },
+        { clip: 'v04_ahhu_climb', speaker: '玩伴阿虎', sub: '阿虎：「嘿嘿！我企喺大水甕頂度咁高，睇晒成個庭院，你哋實捉唔到我啦！」' },
+        { clip: 'v05_word_weng', speaker: '少年司馬光', sub: '司馬光拆字【甕】：口小腹大嘅巨型儲水陶缸，同孩童差唔多高，裝滿深水好危險㗎！' }
+      ]
+    },
+    {
+      act: 3,
+      seq: [
+        { bg: 'scene_03', sfx: 'sfx_splash', clip: 'v06_ahhu_fall', speaker: '玩伴阿虎', sub: '（噗通！）阿虎：「哎呀！隻腳滑一滑添——救命呀！好深水呀！」' },
+        { clip: 'v07_word_mo', speaker: '說書先生', sub: '字義拆解【沒】：沉沒、淹沒！「足跌沒水中」——失足跌入甕內，成個人被深水淹沒！' },
+        { bg: 'scene_04', clip: 'v08_flee_kid', speaker: '慌張同伴', sub: '慌張同伴：「慘啦！阿虎跌咗落大水甕呀！快啲跑去後院叫大人救命呀！」' },
+        { clip: 'v09_word_qiqu', speaker: '說書先生', sub: '字義拆解【眾皆棄去】：所有同伴都慌忙離開現場，但跑去搵大人恐怕已經太遲！' },
+        { sfx: 'sfx_chime', clip: 'v10_think_pause', speaker: '課堂思辨提問', sub: '【課堂思辨留白】甕高拉唔到人、叫大人又趕唔切——如果你係司馬光，呢幾秒點救人？', pause: 2600 }
+      ]
+    },
+    {
+      act: 4,
+      seq: [
+        { bg: 'scene_05', clip: 'v11_reverse_idea', speaker: '少年司馬光', sub: '司馬光逆向破局：「既然冇辦法令『人離開水』，不如打破水甕，直接令『水離開人』！」' },
+        { sfx: 'sfx_smash', clip: 'v12_smash_vat', speaker: '說書先生', sub: '「光持石擊甕破之」——【持】雙手抱石、【擊】猛力砸向甕肚，厚實陶甕應聲破裂！' },
+        { bg: 'scene_06', sfx: 'sfx_gush', clip: 'v13_word_beng', speaker: '說書先生', sub: '字義拆解【迸】：水流猛烈噴湧而出！「水迸，兒得活」——水位瞬間退晒，阿虎平安得救！' },
+        { clip: 'v14_ahhu_saved', speaker: '玩伴阿虎', sub: '阿虎：「呼，終於呼吸到新鮮空氣啦！阿光，好彩你夠冷靜咋，多謝你救返我一命呀！」' }
+      ]
+    },
+    {
+      act: 5,
+      seq: [
+        { bg: 'scene_06', clip: 'v15_guang_wisdom', speaker: '少年司馬光', sub: '司馬光：「水甕有價，生命無價！記住嬉戲、遇險、破甕、得救四步，就能講清成個故事！」' },
+        { bg: 'scene_01', sfx: 'sfx_chime', clip: 'v16_outro', speaker: '全文齊讀與思辨', sub: '全文齊讀：「群兒戲於庭，一兒登甕，足跌沒水中。眾皆棄去，光持石擊甕破之，水迸，兒得活。」' }
+      ]
+    }
+  ];
+
+  let pIdx = 0;
+  function runNextAct() {
+    if (!autoCinemaRunning || pIdx >= actsPlan.length) {
+      stopAutoCinema();
+      return;
+    }
+    const plan = actsPlan[pIdx++];
+    enterAct(plan.act, true);
+    playSequence(plan.seq, () => {
+      if (!autoCinemaRunning) return;
+      autoCinemaTimer = setTimeout(runNextAct, 650);
+    });
+  }
+  runNextAct();
+}
+
+(function initGinkgo() {
+  const cvs = document.getElementById('ginkgo-canvas');
+  const ctx = cvs.getContext('2d');
+  let w = cvs.width = window.innerWidth;
+  let h = cvs.height = window.innerHeight;
+  window.addEventListener('resize', () => {
+    w = cvs.width = window.innerWidth;
+    h = cvs.height = window.innerHeight;
+  });
+  const leaves = Array.from({ length: 22 }, (_, i) => ({
+    x: (i * 137) % w,
+    y: (i * 89) % h,
+    r: 4 + (i % 5) * 1.4,
+    vx: -0.35 - (i % 4) * 0.12,
+    vy: 0.45 + (i % 3) * 0.22,
+    ang: i * 0.7,
+    va: 0.015 + (i % 3) * 0.008
+  }));
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    for (const lf of leaves) {
+      lf.x = (lf.x + lf.vx + Math.sin(lf.ang) * 0.35 + w) % w;
+      lf.y = (lf.y + lf.vy) % h;
+      lf.ang += lf.va;
+      ctx.save();
+      ctx.translate(lf.x, lf.y);
+      ctx.rotate(lf.ang);
+      ctx.fillStyle = 'rgba(242, 202, 108, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lf.r * 1.35, lf.r * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+goHome();
+</script>
+</body>
+</html>
